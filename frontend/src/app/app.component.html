@@ -1,0 +1,95 @@
+<main>
+  <h1>AI Usage Tracker</h1>
+
+  <form (ngSubmit)="onSubmit()">
+    <label>
+      Developer ID
+      <input name="developerId" [(ngModel)]="developerId" placeholder="dev-123" required />
+    </label>
+    <label>
+      Mês (UTC)
+      <input type="month" name="month" [(ngModel)]="month" required />
+    </label>
+    <button type="submit" [disabled]="!developerId.trim() || !month">Consultar</button>
+  </form>
+
+  @switch (status()) {
+    @case ('idle') {
+      <p>Informe um developer para consultar o consumo.</p>
+    }
+    @case ('loading') {
+      <p role="status">Carregando...</p>
+    }
+    @case ('error') {
+      <p role="alert" class="error">{{ errorMessage() }}</p>
+    }
+    @case ('empty') {
+      <p class="empty">Nenhum evento encontrado para este developer.</p>
+    }
+    @case ('ready') {
+      @if (summary(); as s) {
+        <section class="cards">
+          <div class="card">
+            <small>Custo total</small>
+            <strong>{{ s.total_cost_usd | currency: 'USD' }}</strong>
+          </div>
+          <div class="card">
+            <small>Total de eventos</small>
+            <strong>{{ s.total_events }}</strong>
+          </div>
+          <div class="card">
+            <small>Última atividade no mês</small>
+            <strong>{{ s.last_activity ? (s.last_activity | date: 'dd/MM/yyyy HH:mm') : '—' }}</strong>
+          </div>
+        </section>
+
+        <h2>Por ferramenta</h2>
+        @if (tools().length) {
+          <table>
+            <thead>
+              <tr><th>Ferramenta</th><th>Quantidade</th><th>Custo</th><th>Eventos</th></tr>
+            </thead>
+            <tbody>
+              @for (t of tools(); track t.name) {
+                <tr>
+                  <td>{{ t.name }}</td>
+                  <td>{{ t.quantity | number }}</td>
+                  <td>{{ t.cost_usd | currency: 'USD' }}</td>
+                  <td>{{ t.events }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        } @else {
+          <p class="empty">Sem consumo neste mês.</p>
+        }
+
+        <h2>Eventos mais recentes (todos os meses)</h2>
+        <table>
+          <thead>
+            <tr><th>Data</th><th>Ferramenta</th><th>Quantidade</th><th>Custo</th></tr>
+          </thead>
+          <tbody>
+            @for (e of events(); track e.event_id) {
+              <tr>
+                <td>{{ e.timestamp | date: 'dd/MM/yyyy HH:mm' }}</td>
+                <td>{{ e.tool }}</td>
+                <td>{{ e.quantity | number }}</td>
+                <td>{{ e.cost_usd | currency: 'USD' }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+
+        @if (loadMoreError()) {
+          <p role="alert" class="error">{{ loadMoreError() }}</p>
+        }
+        @if (nextToken()) {
+          <button type="button" (click)="loadMore()" [disabled]="loadingMore()">
+            {{ loadingMore() ? 'Carregando...' : 'Carregar mais' }}
+          </button>
+        }
+      }
+    }
+  }
+</main>
