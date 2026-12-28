@@ -1,6 +1,5 @@
 services:
   localstack:
-    # Versão fixa: a partir de março de 2026 as imagens novas exigem token de autenticação.
     image: localstack/localstack:3.8
     ports:
       - "4566:4566"
@@ -29,10 +28,29 @@ services:
     depends_on:
       localstack:
         condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://127.0.0.1:8080/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+      start_period: 5s
+
+  seed:
+    build:
+      context: .
+      dockerfile: scripts/Dockerfile
+    environment:
+      API_URL: "http://api:8080"
+    depends_on:
+      api:
+        condition: service_healthy
 
   frontend:
     build: ./frontend
     ports:
       - "4200:4200"
     depends_on:
-      - api
+      api:
+        condition: service_healthy
+      seed:
+        condition: service_completed_successfully

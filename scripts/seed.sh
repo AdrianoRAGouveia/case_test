@@ -8,10 +8,29 @@ PREVIOUS_MONTH=$(date -u -v-1m +%Y-%m 2>/dev/null || date -u -d "1 month ago" +%
 
 post_event() {
   local payload="$1"
-  echo "-> Enviando evento..."
-  curl -sS -w "\nHTTP %{http_code}\n\n" -X POST "${API_URL}/events" \
+  local expected_status="$2"
+  local response
+  local status
+  local body
+
+  response=$(curl -sS -w $'\n%{http_code}' -X POST "${API_URL}/events" \
     -H "Content-Type: application/json" \
-    -d "$payload"
+    -d "$payload")
+  status="${response##*$'\n'}"
+  body="${response%$'\n'*}"
+
+  if [[ "$expected_status" == "201" && "$status" == "409" ]]; then
+    echo "Evento já cadastrado; ignorando duplicata."
+    return
+  fi
+
+  if [[ "$status" != "$expected_status" ]]; then
+    printf 'Erro: esperado HTTP %s, recebido HTTP %s: %s\n' \
+      "$expected_status" "$status" "$body" >&2
+    return 1
+  fi
+
+  printf '%s\nHTTP %s\n\n' "$body" "$status"
 }
 
 event() {
@@ -24,7 +43,7 @@ event() {
   local event_id
 
   event_id=$(printf '00000000-0000-4000-8000-%012d' "$number")
-  post_event "{\"event_id\":\"${event_id}\",\"developer_id\":\"${developer_id}\",\"tool\":\"${tool}\",\"quantity\":${quantity},\"cost_usd\":${cost},\"timestamp\":\"${timestamp}\"}"
+  post_event "{\"event_id\":\"${event_id}\",\"developer_id\":\"${developer_id}\",\"tool\":\"${tool}\",\"quantity\":${quantity},\"cost_usd\":${cost},\"timestamp\":\"${timestamp}\"}" 201
 }
 
 echo "=== populando eventos válidos para ${CURRENT_MONTH} e ${PREVIOUS_MONTH} ==="
@@ -47,6 +66,6 @@ event 14 dev-CARLOS copilot 60 600.0 "${PREVIOUS_MONTH}-14T23:00:00Z"
 event 15 dev-CARLOS bedrock 65 650.0 "${PREVIOUS_MONTH}-15T00:00:00Z"
 
 echo "=== enviando eventos inválidos (esperando HTTP 400) ==="
-post_event "{\"event_id\":\"00000000-0000-4000-8000-000000000016\",\"developer_id\":\"dev-invalid\",\"tool\":\"tool-X\",\"quantity\":-5,\"cost_usd\":100.0,\"timestamp\":\"${CURRENT_TIMESTAMP}\"}"
-post_event "{\"event_id\":\"invalid-id\",\"developer_id\":\"\",\"tool\":\"devin\",\"quantity\":10,\"cost_usd\":-50.0,\"timestamp\":\"${CURRENT_TIMESTAMP}\"}"
-post_event "{\"event_id\":\"00000000-0000-4000-8000-000000000018\",\"developer_id\":\"dev-invalid\",\"tool\":\"bedrock\",\"quantity\":15,\"cost_usd\":75.0,\"timestamp\":\"2099-01-01T12:00:00Z\"}"
+post_event "{\"event_id\":\"00000000-0000-4000-8000-000000000016\",\"developer_id\":\"dev-invalid\",\"tool\":\"tool-X\",\"quantity\":-5,\"cost_usd\":100.0,\"timestamp\":\"${CURRENT_TIMESTAMP}\"}" 400
+post_event "{\"event_id\":\"invalid-id\",\"developer_id\":\"\",\"tool\":\"devin\",\"quantity\":10,\"cost_usd\":-50.0,\"timestamp\":\"${CURRENT_TIMESTAMP}\"}" 400
+post_event "{\"event_id\":\"00000000-0000-4000-8000-000000000018\",\"developer_id\":\"dev-invalid\",\"tool\":\"bedrock\",\"quantity\":15,\"cost_usd\":75.0,\"timestamp\":\"2099-01-01T12:00:00Z\"}" 400

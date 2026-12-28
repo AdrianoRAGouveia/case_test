@@ -16,15 +16,15 @@ describe('UsageService', () => {
   afterEach(() => http.verify());
 
   it('consulta o resumo do mês informado', () => {
-    service.getSummary('dev-123', '2026-12').subscribe();
-    const req = http.expectOne('/api/developers/dev-123/summary?month=2026-12');
+    service.getSummary('dev-name', '2026-12').subscribe();
+    const req = http.expectOne('/api/developers/dev-name/summary?month=2026-12');
     expect(req.request.method).toBe('GET');
     req.flush({});
   });
 
   it('envia o next_token ao pedir a próxima página', () => {
-    service.getEvents('dev 1', 'abc').subscribe();
-    const req = http.expectOne('/api/developers/dev%201/events?limit=10&next_token=abc');
+    service.getEvents('dev-name', 'abc').subscribe();
+    const req = http.expectOne('/api/developers/dev-name/events?limit=10&next_token=abc');
     expect(req.request.method).toBe('GET');
     req.flush({ items: [] });
   });

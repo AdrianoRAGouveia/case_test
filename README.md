@@ -21,15 +21,11 @@ Mantenha esse terminal aberto enquanto usar a aplicação. Para executar em segu
 
 O endereço do LocalStack é um endpoint de serviço, não uma página web.
 
-## 2. Carregar dados de demonstração
+## 2. Dados de demonstração
 
-Com os serviços em execução, abra outro terminal na raiz do projeto e rode:
+O Compose carrega automaticamente os dados de demonstração quando a API estiver saudável. Não é necessário executar outro comando. Os dados incluem os desenvolvedores `dev-ADRIANO`, `dev-MARIA` e `dev-CARLOS`.
 
-```bash
-./scripts/seed.sh
-```
-
-O script insere dados para `dev-ADRIANO`, `dev-MARIA` e `dev-CARLOS`. Execute-o uma vez após iniciar uma base vazia. Ao executar `docker compose down`, os dados do LocalStack são apagados.
+Ao executar `docker compose down`, os dados do LocalStack são apagados; ao subir novamente, o Compose os carrega outra vez. Eventos já existentes são ignorados pelo script de seed.
 
 ## 3. Consultar na aplicação
 

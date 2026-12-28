@@ -17,7 +17,7 @@ describe('AppComponent', () => {
 
   function search(): HTMLElement {
     const fixture = TestBed.createComponent(AppComponent);
-    fixture.componentInstance.developerId = 'dev-123';
+    fixture.componentInstance.developerId = 'dev-name';
     fixture.componentInstance.onSubmit();
     fixture.detectChanges();
     return fixture.nativeElement;
@@ -26,7 +26,7 @@ describe('AppComponent', () => {
   it('mostra o custo total e os eventos', () => {
     usage.getSummary.and.returnValue(
       of({
-        developer_id: 'dev-123',
+        developer_id: 'dev-name',
         month: '2026-12',
         total_cost_usd: 182.4,
         total_events: 1,

@@ -61,7 +61,7 @@ func TestSummaryDefaultMonth(t *testing.T) {
 	now := time.Now().UTC()
 	repo := &testRepository{events: []model.Event{
 		{
-			DeveloperID: "dev-123",
+			DeveloperID: "dev-name	",
 			Tool:        model.ToolDevin,
 			Quantity:    1,
 			CostUSD:     2.5,
@@ -73,7 +73,7 @@ func TestSummaryDefaultMonth(t *testing.T) {
 	h.RegisterRoutes(mux)
 
 	response := httptest.NewRecorder()
-	mux.ServeHTTP(response, httptest.NewRequest(http.MethodGet, "/developers/dev-123/summary", nil))
+	mux.ServeHTTP(response, httptest.NewRequest(http.MethodGet, "/developers/dev-name/summary", nil))
 
 	if response.Code != http.StatusOK {
 		t.Fatalf("status = %d, body = %s; want 200", response.Code, response.Body.String())
@@ -98,7 +98,7 @@ func TestSummaryInvalidMonth(t *testing.T) {
 	response := httptest.NewRecorder()
 	mux.ServeHTTP(response, httptest.NewRequest(
 		http.MethodGet,
-		"/developers/dev-123/summary?month=2026-99",
+		"/developers/dev-name/summary?month=2026-99",
 		nil,
 	))
 

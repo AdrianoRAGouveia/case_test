@@ -64,7 +64,7 @@ func newTestService(repo *fakeRepository) *UsageService {
 func validEvent(tool, timestamp string) model.Event {
 	return model.Event{
 		EventID:     "8f14e45f-ceea-4c6a-a1b2-3d4e5f6a7b8c",
-		DeveloperID: "dev-123",
+		DeveloperID: "dev-name",
 		Tool:        tool,
 		Quantity:    12.5,
 		CostUSD:     28.13,
@@ -128,13 +128,13 @@ func TestRecordEventRejectsUnknownTool(t *testing.T) {
 
 func TestGetSummary(t *testing.T) {
 	repo := &fakeRepository{events: []model.Event{
-		{DeveloperID: "dev-123", Tool: model.ToolDevin, Quantity: 1.5, CostUSD: 0.1, Timestamp: "2026-12-10T00:00:00Z"},
-		{DeveloperID: "dev-123", Tool: model.ToolDevin, Quantity: 2, CostUSD: 0.2, Timestamp: "2026-12-15T00:00:00Z"},
-		{DeveloperID: "dev-123", Tool: model.ToolCopilot, Quantity: 30, CostUSD: 1, Timestamp: "2026-12-02T00:00:00Z"},
+		{DeveloperID: "dev-name", Tool: model.ToolDevin, Quantity: 1.5, CostUSD: 0.1, Timestamp: "2026-12-10T00:00:00Z"},
+		{DeveloperID: "dev-name", Tool: model.ToolDevin, Quantity: 2, CostUSD: 0.2, Timestamp: "2026-12-15T00:00:00Z"},
+		{DeveloperID: "dev-name", Tool: model.ToolCopilot, Quantity: 30, CostUSD: 1, Timestamp: "2026-12-02T00:00:00Z"},
 	}}
 	svc := newTestService(repo)
 
-	summary, err := svc.GetSummary(context.Background(), "dev-123", "2026-12")
+	summary, err := svc.GetSummary(context.Background(), "dev-name", "2026-12")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -154,7 +154,7 @@ func TestGetSummary(t *testing.T) {
 		t.Fatalf("unexpected last activity: %v", summary.LastActivity)
 	}
 
-	emptyMonth, err := svc.GetSummary(context.Background(), "dev-123", "2026-11")
+	emptyMonth, err := svc.GetSummary(context.Background(), "dev-name", "2026-11")
 	if err != nil || emptyMonth.TotalEvents != 0 || emptyMonth.LastActivity != nil {
 		t.Fatalf("empty month summary = %+v, %v", emptyMonth, err)
 	}
