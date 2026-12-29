@@ -101,4 +101,4 @@ Esta entrega é voltada à execução local do case: usa LocalStack e não inclu
 
 ## Uso de IA
 
-Usei Claude na elaboração inicial do projeto e Copilot no VS Code para investigar e corrigir problemas de Docker, Go, integração com DynamoDB e consultas. Também usei IA para revisar os requisitos e atualizar a documentação. A modelagem, as decisões finais e a validação do resultado são minhas.
+Utilizei o Claude na elaboração inicial do projeto e GitHub Copilot no VS Code para investigar e corrigir problemas relacionados ao Docker, Go, integração com DynamoDB e consultas. Também utilizei IA para revisar requisitos, atualizar a documentação e apoiar meu aprendizado em Go e no desenvolvimento frontend, especialmente com Angular a qual ainda tenho pouca experiência. A modelagem, as decisões finais e a validação dos resultados ficaram sob minha responsabilidade. 
