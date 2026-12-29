@@ -3,6 +3,7 @@ set -euo pipefail
 
 API_URL="${API_URL:-http://localhost:8080}"
 CURRENT_TIMESTAMP=$(date -u +'%Y-%m-%dT%H:%M:%SZ')
+PREVIOUS_TIMESTAMP=$(date -u -v-1S +'%Y-%m-%dT%H:%M:%SZ' 2>/dev/null || date -u -d "1 second ago" +'%Y-%m-%dT%H:%M:%SZ')
 CURRENT_MONTH=$(date -u +%Y-%m)
 PREVIOUS_MONTH=$(date -u -v-1m +%Y-%m 2>/dev/null || date -u -d "1 month ago" +%Y-%m)
 
@@ -47,7 +48,7 @@ event() {
 }
 
 echo "=== populando eventos válidos para ${CURRENT_MONTH} e ${PREVIOUS_MONTH} ==="
-event 1 dev-ADRIANO devin 10 100.0 "$CURRENT_TIMESTAMP"
+event 1 dev-ADRIANO devin 10 100.0 "$PREVIOUS_TIMESTAMP"
 event 2 dev-ADRIANO copilot 5 50.0 "$CURRENT_TIMESTAMP"
 event 3 dev-ADRIANO bedrock 8 80.0 "${PREVIOUS_MONTH}-03T12:00:00Z"
 event 4 dev-ADRIANO devin 12 120.0 "${PREVIOUS_MONTH}-04T13:00:00Z"

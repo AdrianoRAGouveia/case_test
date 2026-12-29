@@ -37,7 +37,9 @@ describe('AppComponent', () => {
     usage.getEvents.and.returnValue(
       of({ items: [{ event_id: '1', tool: 'devin', quantity: 2, cost_usd: 182.4, timestamp: '2026-12-15T10:30:00Z' }] }),
     );
-    expect(search().textContent).toContain('$182.40');
+    const text = search().textContent ?? '';
+    expect(text).toContain('$182.40');
+    expect(text).toMatch(/\d{2}\/\d{2}\/\d{4} \d{2}:\d{2}:\d{2}/);
   });
 
   it('mostra o estado vazio quando a API responde 404', () => {
